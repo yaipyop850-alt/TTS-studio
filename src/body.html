@@ -1,0 +1,226 @@
+<div class="app">
+<header>
+  <h1>소리 원고</h1>
+  <button class="pill" id="openProj" title="원고 목록 열기"><i data-i="folder"></i><span id="projName">기본 원고</span><i data-i="down"></i></button>
+  <div class="grow"></div>
+  <span id="saveState" role="status"></span>
+  <button class="pill" id="help" aria-label="사용 방법"><i data-i="book"></i><span class="tx">사용 방법</span></button>
+  <button class="pill i" id="themeBtn" aria-label="밝은 화면과 어두운 화면 바꾸기" title="밝은 화면과 어두운 화면 바꾸기"><i data-i="sun"></i></button>
+</header>
+
+<main>
+<section class="left" aria-label="원고와 듣기">
+  <div class="tools">
+    <div class="ins">
+      <span class="lab">쉼</span>
+      <button class="pill" data-ins=" [0.5s] " title="0.5초 쉬기">0.5초</button>
+      <button class="pill" data-ins=" [1s] " title="1초 쉬기">1초</button>
+      <button class="pill" data-ins=" [2s] " title="2초 쉬기">2초</button>
+      <span class="lab">화자</span>
+      <div id="spkIns" class="ins"></div>
+    </div>
+    <div class="grow"></div>
+    <button class="pill hideable" id="clean" title="인터넷 주소, 마크다운 기호, 빈 줄을 지웁니다" aria-label="원고 정리"><i data-i="broom"></i><span class="tx">정리</span></button>
+    <button class="pill hideable" id="openFile" title="txt, md 파일을 새 원고로 엽니다" aria-label="파일 열기"><i data-i="file"></i><span class="tx">열기</span></button>
+    <input id="file" type="file" accept=".txt,.md" hidden>
+    <div class="menuwrap">
+      <button class="pill i" id="moreBtn" aria-label="더 보기" aria-expanded="false" aria-controls="more"><i data-i="more"></i></button>
+      <div class="menu" id="more" hidden>
+        <button data-m="txt"><i data-i="down2"></i>원고를 텍스트로 저장</button>
+        <button data-m="demo"><i data-i="users"></i>대화문 예시 열기</button>
+        <button data-m="space"><i data-i="pause"></i>공백 쉼 넣기</button>
+        <button data-m="flow"><i data-i="eye"></i><span id="flowLab">쉼과 화자 미리보기</span></button>
+        <button data-m="clear"><i data-i="trash"></i>원고 비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="edbox" id="edbox">
+    <div id="backdrop" aria-hidden="true"></div>
+    <textarea id="t" spellcheck="false" aria-label="원고" placeholder="여기에 원고를 쓰거나 붙여 넣으세요.
+
+문장 사이에 [1s]를 넣으면 1초 쉽니다.
+줄 앞에 [A], [B]를 쓰면 목소리가 바뀝니다."></textarea>
+  </div>
+  <div id="resizer" title="끌어서 원고 칸 높이 조절, 두 번 누르면 화면에 맞춤"></div>
+  <div class="under">
+    <div id="stats"></div>
+    <span>원고는 음성을 만들 때 Microsoft 서버로 전송됩니다. 학생 정보와 시험 문항은 넣지 마세요.</span>
+  </div>
+  <div id="flowWrap" hidden>
+    <div class="hd"><span>쉼과 화자 미리보기</span><button class="pill i" id="flowClose" aria-label="미리보기 닫기"><i data-i="x"></i></button></div>
+    <div id="flow"></div>
+  </div>
+
+  <div class="dock">
+    <div class="ctl">
+      <button class="go" data-main></button>
+      <button class="pill" id="restart" hidden><i data-i="again"></i>처음부터</button>
+      <button class="pill" id="playCur" title="커서가 있는 곳부터 듣기">커서부터</button>
+      <button class="pill" id="playSel" title="끌어서 고른 부분만 듣기">선택만</button>
+      <button class="pill i" id="stop" aria-label="정지" title="정지 (Esc)" disabled><i data-i="stop"></i></button>
+      <div class="grow"></div>
+      <div id="segNav" hidden>
+        <button class="pill i" data-seg="-1" aria-label="이전 부분"><i data-i="back"></i></button>
+        <span><b id="segNow">1</b> / <span id="segAll">1</span></span>
+        <button class="pill i" data-seg="1" aria-label="다음 부분"><i data-i="next"></i></button>
+      </div>
+      <button class="pill i" id="loop" aria-pressed="false" aria-label="처음부터 끝까지 반복" title="처음부터 끝까지 반복"><i data-i="loop"></i></button>
+      <span class="sel"><select id="playSpeed" aria-label="듣기 배속" title="듣기 배속 (저장 파일에는 적용되지 않음)">
+        <option value="0.75">0.75배</option><option value="1" selected>1배</option><option value="1.25">1.25배</option><option value="1.5">1.5배</option><option value="2">2배</option>
+      </select></span>
+    </div>
+    <div class="wv" id="wv" hidden>
+      <div id="waveBox" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas id="wave"></canvas></div>
+      <span id="time">00:00 / 00:00</span>
+      <button class="pill" id="followBtn" aria-expanded="false">따라 읽기<i data-i="down"></i></button>
+    </div>
+    <div id="follow" hidden><div id="followList"></div></div>
+    <p id="msg" role="status"></p>
+    <div id="exp" hidden><span id="expText"></span><span class="bar"><i id="expBar"></i></span><button class="pill" id="expCancel">취소</button></div>
+    <audio id="player" hidden playsinline></audio>
+  </div>
+</section>
+
+<aside class="right" aria-label="소리 설정과 저장">
+  <div class="hd2"><h2>소리 설정</h2><button class="pill" id="allPanels">모두 펼치기</button></div>
+  <div class="set">
+    <div class="pn" data-panel="voice"><h3><button><i data-i="mic"></i><span class="nm">목소리</span><span class="sm" id="sumVoice"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <div class="r"><select id="lang" aria-label="언어"></select><input type="search" id="voiceSearch" placeholder="이름 찾기" aria-label="목소리 이름 찾기"><button class="pill i" id="refresh" aria-label="목소리 목록 다시 받기" title="목소리 목록 다시 받기"><i data-i="again"></i></button></div>
+        <div class="wrap" id="gender"><button class="pill" data-g="all" aria-pressed="true">전체</button><button class="pill" data-g="Female" aria-pressed="false">여성</button><button class="pill" data-g="Male" aria-pressed="false">남성</button><button class="pill" data-g="multi" aria-pressed="false">다국어</button></div>
+        <div class="r"><select id="voice" aria-label="목소리"></select><button class="pill i" id="sample" aria-label="목소리 들어 보기" title="목소리 들어 보기"><i data-i="play"></i></button><button class="pill i" id="fav" aria-pressed="false" aria-label="즐겨찾기"><i data-i="star"></i></button></div>
+        <span class="fl" id="voiceCount"></span>
+      </div></div>
+    <div class="pn" data-panel="params"><h3><button><i data-i="gear"></i><span class="nm">빠르기와 쉼</span><span class="sm" id="sumParams"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <div class="wrap" id="presets"><button class="pill" data-p="default">기본</button><button class="pill" data-p="news">뉴스</button><button class="pill" data-p="calm">차분하게</button><button class="pill" data-p="fast">빠르게</button><button class="pill" data-p="story">동화</button></div>
+        <div>
+          <div class="sl"><label for="rate">속도</label><input id="rate" type="range" min="-50" max="100" value="0"><output id="rateOut"></output></div>
+          <div class="sl"><label for="volume">음량</label><input id="volume" type="range" min="-50" max="50" value="0"><output id="volumeOut"></output></div>
+          <div class="sl"><label for="pitch">음높이</label><input id="pitch" type="range" min="-50" max="50" value="0"><output id="pitchOut"></output></div>
+          <div class="sl"><label for="pause">공백 쉼</label><input id="pause" type="range" min="0.5" max="3" step="0.5" value="1"><output id="pauseOut"></output></div>
+          <div class="sl"><label for="paraPause">문단 쉼</label><input id="paraPause" type="range" min="0" max="2" step="0.2" value="0.4"><output id="paraPauseOut"></output></div>
+        </div>
+        <button class="sw" role="switch" id="liveMode" aria-checked="true"><span>듣는 중에 바꾸면 바로 반영</span><i></i></button>
+      </div></div>
+    <div class="pn" data-panel="speakers"><h3><button><i data-i="users"></i><span class="nm">화자</span><span class="sm" id="sumSpk"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <div id="spkList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="r"><input type="text" id="newSpk" maxlength="16" placeholder="새 화자 이름 (예: 진행자)" aria-label="새 화자 이름"><button class="pill" id="addSpk">추가</button></div>
+        <span class="fl">표시가 없는 문장은 위의 목소리로 읽습니다.</span>
+      </div></div>
+    <div class="pn" data-panel="mastering"><h3><button><i data-i="wave"></i><span class="nm">음색과 음량</span><span class="sm" id="sumTone"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <select id="eqPreset" aria-label="음색"><option value="flat">원래 음색</option><option value="lecture">또렷한 강의</option><option value="radio">라디오 진행자</option><option value="phone">전화기</option></select>
+        <button class="sw" role="switch" id="autoNorm" aria-checked="true"><span>화자마다 다른 음량 맞추기</span><i></i></button>
+      </div></div>
+    <div class="pn" data-panel="bgm"><h3><button><i data-i="music"></i><span class="nm">배경음악</span><span class="sm" id="sumBgm"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <div class="di" id="bgmInfo" hidden><span id="bgmName"></span><button class="pill i" id="bgmClear" aria-label="배경음악 빼기"><i data-i="x"></i></button></div>
+        <button class="pill" id="bgmPick"><i data-i="music"></i>음악 파일 고르기</button><input id="bgmFile" type="file" accept="audio/*" hidden>
+        <button class="sw" role="switch" id="bgmEnable" aria-checked="true"><span>배경음악 넣기</span><i></i></button>
+        <button class="sw" role="switch" id="bgmDuck" aria-checked="true"><span>말할 때 음악 줄이기</span><i></i></button>
+        <div>
+          <div class="sl"><label for="bgmVol">음악 크기</label><input id="bgmVol" type="range" min="0" max="100" value="25"><output id="bgmVolOut"></output></div>
+          <div class="sl"><label for="duckAmt">말할 때</label><input id="duckAmt" type="range" min="10" max="80" value="25"><output id="duckAmtOut"></output></div>
+        </div>
+      </div></div>
+    <div class="pn" data-panel="dict"><h3><button><i data-i="abc"></i><span class="nm">발음 사전</span><span class="sm" id="sumDict"></span><i data-i="down" class="chev"></i></button></h3>
+      <div class="pb">
+        <div class="r"><input type="text" id="dictFrom" placeholder="원고 표기" aria-label="원고 표기"><input type="text" id="dictTo" placeholder="읽을 소리" aria-label="읽을 소리"><button class="pill" id="dictAdd">추가</button></div>
+        <div id="dictList"></div>
+        <span class="fl">자막에는 원고 표기가 그대로 나옵니다.</span>
+      </div></div>
+  </div>
+  <div class="save">
+    <h2>파일로 저장</h2>
+    <input type="text" id="fileName" placeholder="파일 이름 (비우면 원고 제목)" aria-label="파일 이름">
+    <div class="g">
+      <button class="tl" data-exp="mp3">MP3<small>음성 파일</small></button>
+      <button class="tl" data-exp="wav">WAV<small>편집용 음성</small></button>
+      <button class="tl" data-exp="srt">자막<small>문장 단위 SRT</small></button>
+      <button class="tl" data-exp="shorts">짧은 자막<small>쇼츠용 SRT</small></button>
+    </div>
+  </div>
+</aside>
+</main>
+<footer id="ver"></footer>
+</div>
+
+<div class="mbar">
+  <button class="go" data-main></button>
+  <button class="pill i" data-seg="-1" aria-label="이전 부분"><i data-i="back"></i></button>
+  <span id="mSeg"></span>
+  <button class="pill i" data-seg="1" aria-label="다음 부분"><i data-i="next"></i></button>
+  <button class="pill i" id="mStop" aria-label="정지"><i data-i="stop"></i></button>
+</div>
+
+<dialog id="projDlg" aria-labelledby="projH">
+  <div class="dh"><h2 id="projH">원고 목록</h2><button class="pill i" data-close aria-label="닫기"><i data-i="x"></i></button></div>
+  <div class="db">
+    <div class="r"><input type="text" id="newProj" placeholder="새 원고 제목" aria-label="새 원고 제목"><button class="pill" id="addProj"><i data-i="plus"></i>새 원고</button></div>
+    <div id="projList" style="display:flex;flex-direction:column;gap:9px"></div>
+    <span class="fl">원고는 이 PC의 이 브라우저에만 저장됩니다. 중요한 원고는 텍스트로도 저장해 두세요.</span>
+  </div>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askH">
+  <form method="dialog">
+  <div class="dh"><h2 id="askH"></h2></div>
+  <div class="db"><p id="askP"></p><input type="text" id="askI" aria-labelledby="askH" autocomplete="off"></div>
+  <div class="df"><button class="pill" value="no" formnovalidate>취소</button><button class="go" id="askOk" value="ok"></button></div>
+  </form>
+</dialog>
+
+<dialog id="edgeDlg" aria-labelledby="edgeH">
+  <div class="dh"><h2 id="edgeH">PC용 Microsoft Edge에서 열어 주세요</h2></div>
+  <div class="db">
+    <p id="edgeP"></p>
+    <button class="sw" role="switch" id="edgeHide" aria-checked="false"><span>오늘은 다시 보지 않기</span><i></i></button>
+  </div>
+  <div class="df"><button class="go" data-close>확인</button></div>
+</dialog>
+
+<dialog id="guideDlg" class="wide" aria-labelledby="guideH">
+  <div class="dh"><h2 id="guideH">사용 방법</h2><button class="pill i" data-close aria-label="닫기"><i data-i="x"></i></button></div>
+  <div class="db" id="guide">
+    <div id="toc"></div>
+    <section><h3>시작하기</h3><ul>
+      <li><b>PC용 Microsoft Edge</b>에서 여세요. 다른 브라우저에서는 음성 서버가 응답하지 않을 수 있습니다.</li>
+      <li>원고를 쓰고 <b>전체 듣기</b>를 누르면 앞부분부터 소리가 나고, 듣는 동안 다음 부분을 미리 준비합니다.</li>
+      <li>위쪽 원고 이름을 누르면 여러 원고를 만들고 바꿀 수 있습니다. 쓴 내용은 자동으로 저장됩니다.</li>
+    </ul></section>
+    <section><h3>쉼 넣기</h3><ul>
+      <li><code>[0.5s]</code>, <code>[1.5s]</code>, <code>[2초]</code>처럼 쓰면 그 시간만큼 쉽니다. 단추로도 넣을 수 있습니다.</li>
+      <li>스페이스를 두 번 누르면 공백 쉼, 줄을 바꾸면 문단 쉼이 들어갑니다. 길이는 <b>빠르기와 쉼</b>에서 정합니다.</li>
+    </ul></section>
+    <section><h3>대화문 만들기</h3><ul>
+      <li>말 앞에 <code>[A]</code>, <code>[B]</code>, <code>[C]</code>를 쓰면 그 뒤부터 목소리가 바뀝니다.</li>
+      <li><b>화자</b>에서 이름을 더하면 <code>[진행자]</code>처럼 쓸 수 있습니다. 등록하지 않은 대괄호는 글자 그대로 읽습니다.</li>
+      <li>더 보기의 <b>대화문 예시 열기</b>는 새 원고로 열리므로 쓰던 원고는 그대로 남습니다.</li>
+    </ul></section>
+    <section><h3>목소리와 빠르기</h3><ul>
+      <li>언어와 성별로 목소리를 고르고, 별표로 즐겨찾기에 넣을 수 있습니다.</li>
+      <li>듣는 중에 속도와 음량을 바꾸면 바로 반영되고, 음높이나 목소리를 바꾸면 그 자리부터 다시 만들어 이어 들려줍니다.</li>
+    </ul></section>
+    <section><h3>음색과 배경음악</h3><ul>
+      <li>음량 맞추기는 화자별 크기를 약 -16 LUFS로 맞춥니다. 음량 조절은 맞춘 뒤에 적용됩니다.</li>
+      <li>배경음악은 내 PC의 파일을 골라 넣습니다. 음악 파일은 저장되지 않으므로 다시 열면 다시 골라야 합니다.</li>
+    </ul></section>
+    <section><h3>발음 사전</h3><ul>
+      <li><b>TTS</b>를 <b>티티에스</b>로 등록하면 읽을 때만 바뀌고, 화면과 자막에는 원고 표기가 그대로 나옵니다.</li>
+    </ul></section>
+    <section><h3>듣기</h3><ul>
+      <li><b>커서부터</b>와 <b>선택만</b>은 그 자리의 화자 목소리로 읽습니다.</li>
+      <li><b>따라 읽기</b>를 펼치면 읽는 단어가 표시되고, 단어를 누르면 그 자리로 갑니다.</li>
+      <li>인터넷이 끊겨 멈추면 <b>다시 시도</b>를 누르세요. 멈춘 부분부터 이어집니다.</li>
+    </ul></section>
+    <section><h3>저장과 단축키</h3><ul>
+      <li>MP3와 WAV에는 음색과 배경음악이 함께 들어갑니다. 한 번 만든 음성은 이 창을 닫을 때까지 다시 받지 않습니다.</li>
+      <li><code>Ctrl + Enter</code> 듣기, <code>Esc</code> 정지, 원고 밖에서 <code>스페이스</code> 재생과 멈춤.</li>
+      <li>공개 영상에 쓰려면 Microsoft의 이용 조건을 먼저 확인하세요. Edge 음성의 공개 이용을 밝힌 문서는 찾지 못했습니다.</li>
+    </ul></section>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
