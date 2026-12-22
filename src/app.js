@@ -538,7 +538,7 @@ async function playPart(p, i, ratio = 0) {
     setStatus('error', errorText(e), true);
   }
 }
-const errorText = e => e && e.connect ? '음성 서버에 연결하지 못했습니다. PC용 Microsoft Edge로 열었는지, 인터넷과 PC 시계가 맞는지 확인해 주세요.' : '음성을 받지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.';
+const errorText = e => e && e.connect ? '음성 서버에 연결하지 못했습니다. Microsoft Edge로 열었는지, 인터넷과 기기 시계가 맞는지 확인해 주세요.' : '음성을 받지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.';
 
 function startPlay(text, { speaker = null, idx = 0, ratio = 0, o } = {}) {
   const parts = buildParts(tokenize(text, speaker));
@@ -876,11 +876,20 @@ $('allPanels').onclick = () => { const open = panels.some(p => collapsed.has(p.d
 /* ---------- 안내 창, 단축키 ---------- */
 document.querySelectorAll('#guide section').forEach((s, i) => { const b = el('button', '', `${i + 1}. ${s.querySelector('h3').textContent}`); b.onclick = () => s.scrollIntoView({ behavior: 'smooth' }); $('toc').append(b); });
 $('help').onclick = () => { $('guideDlg').showModal(); $('guide').scrollTop = 0; };
+// 휴대폰·태블릿의 다른 브라우저에서는 같은 주소를 Edge 앱으로 넘기는 단추를 보여 줌(저절로 넘기면 브라우저가 막으므로 직접 누르게 함)
 function edgeNotice() {
-  const ua = navigator.userAgent, mobile = /Mobile|Android|iPhone|iPad|iPod/i.test(ua), today = new Date().toLocaleDateString('sv');
-  if ((/Edg\//.test(ua) && !mobile) || localStorage.getItem('tts_edge_warn_hide') === today) return;
-  $('edgeP').textContent = (mobile ? '휴대폰과 태블릿에서는 ' : '지금 쓰는 브라우저에서는 ') + '음성 서버가 응답하지 않아 소리가 나지 않을 수 있습니다. 원고 쓰기와 저장은 그대로 할 수 있습니다.';
+  const ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (/Edg(A|iOS)?\//.test(ua) || localStorage.getItem('tts_edge_warn_hide') === new Date().toLocaleDateString('sv')) return;
+  const move = (android || ios) && location.protocol === 'https:', here = location.host + location.pathname;
+  const store = android ? 'https://play.google.com/store/apps/details?id=com.microsoft.emmx' : 'https://apps.apple.com/app/id1288723196';
+  $('edgeP').textContent = '지금 쓰는 브라우저에서는 음성 서버가 응답하지 않아 소리가 나지 않을 수 있습니다. ' + (move ? '원고는 브라우저마다 따로 저장되니, 쓰기 전에 Edge로 옮겨 주세요.' : '원고 쓰기와 저장은 그대로 할 수 있습니다.');
+  $('edgeOpen').hidden = $('edgeGet').hidden = !move;
+  if (move) {
+    $('edgeOpen').href = android ? `intent://${here}#Intent;scheme=https;package=com.microsoft.emmx;S.browser_fallback_url=${encodeURIComponent(store)};end` : 'microsoft-edge-https://' + here;
+    $('edgeStore').href = store; $('edgeOk').textContent = '그냥 쓰기'; $('edgeOk').className = 'pill';
+  }
   $('edgeDlg').showModal();
+  if (move) $('edgeOpen').focus();
 }
 $('edgeHide').onclick = () => setOn('edgeHide', !isOn('edgeHide'));
 $('edgeDlg').addEventListener('close', () => { if (isOn('edgeHide')) try { localStorage.setItem('tts_edge_warn_hide', new Date().toLocaleDateString('sv')); } catch {} });

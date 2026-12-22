@@ -209,3 +209,5 @@ code{font-family:inherit;font-weight:600;background:var(--pill);border-radius:7p
   #mSeg{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}#mSeg:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+a.go{text-decoration:none}
+#edgeGet a{color:inherit;text-underline-offset:3px}
